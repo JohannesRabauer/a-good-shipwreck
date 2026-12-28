@@ -15,8 +15,8 @@ export async function epictetus(c: Ctx) {
   const ep = c.person('epictetus', T.x + 1.2, T.z - 0.5, 1.2);
   const two = [c.person('drusa', T.x + 0.4, T.z + 6.1, -2), c.person('gallus', T.x + 1.9, T.z + 6.3, -2.1)];
   g.goal('Follow the path to the terrace'); await g.visit(ep, 'Talk'); g.frame(ep);
-  await g.say(ep, 'Mind the loose stone. I never do, and look at my leg.', 'I am Epictetus. I was a slave in Rome. People expect me to be sad about it, and I keep disappointing them.', 'Zeno sent you to learn something. Fine. I teach it with a bow.');
-  await g.say(ep, 'Three good shots and I open the gate. Those two on the bench will tell you what they think of each one. They always do.');
+  await g.say(ep, 'Watch out, loose stone! “Poor Epictetus, with his bad leg!” Poor? The leg is lame. Am I a leg?', 'I am Epictetus. I was a slave in Rome. “So you were not free!” Human, they could put a chain on my leg. Who can put a chain on what I decide?', 'So Zeno sent you. To hear nice speeches? No. A runner has to run. A student has to train. Here is a bow.');
+  await g.say(ep, 'Make three good shots and I open the gate. The two on the bench will laugh or cheer. Is that your business? We will see.');
   g.ui.hush(); await g.ui.fade(true, 400);
   g.player.at(STAND.x, STAND.z, -Math.PI / 2); ep.at(STAND.x + 1.3, STAND.z - 2.6, -1.2); two.forEach((a) => a.face(c.w.target.position)); const bow = makeBow(); g.player.bones.get('handslot.l')!.add(bow); c.w.lamp.parent!.visible = false;
   await g.ui.fade(false, 400);
@@ -31,19 +31,19 @@ export async function epictetus(c: Ctx) {
     g.frame(ep); await g.wait(0.5);
     if (fine && !hit && !asked) {
       asked = true;
-      const i = await g.ask(ep, 'The bench is laughing. Was that a good shot?', ['No. It missed.', 'Yes. I aimed well, and then the wind came.']);
-      await g.say(ep, i === 1 ? 'Exactly. The gold ring shows where you aimed. The arrow shows what the world did with it. Only one of those two is you.' : 'Look at the gold ring. That is where you aimed: dead centre. Everything after your fingers opened belonged to the wind.', ['I count that as a good shot. That makes {0}.', good]);
-    } else if (fine) await g.say(ep, hit ? ['A good shot. It also hit, which is pleasant, but I would have counted it anyway.', 'Steady hand, clear eye. That is all I am counting.', 'And that is three.'][good - 1] : ['A good shot. Let the bench laugh.', 'They saw a miss. I saw you do your part.', 'And that is three. The wind took it, and you did not even swear.'][good - 1]);
-    else if (hit) await g.say(ep, 'It hit, and they are cheering. But look at the ring: you let go while your arm was still swinging. The wind did your work for you.', 'I cannot count luck. Neither should you.');
-    else { await g.say(ep, blamed ? 'Off centre when you let go. That part is yours. Again.' : 'That one was not the wind. You let go while your arm was still moving. Good news: that is the part you can fix.'); blamed = true; }
+      const i = await g.ask(ep, 'They are laughing. So tell me: was that a good shot?', ['No. It missed.', 'Yes. I aimed well, and then the wind came.']);
+      await g.say(ep, i === 1 ? 'There, you see it! The gold ring is where you aimed. The arrow is where the wind took it. Which of the two is yours? Only the first.' : '“It missed!” What missed? The arrow. And you? Look at the gold ring. You aimed right at the middle. The rest was wind.', ['I say it was a good shot. That makes {0}.', good]);
+    } else if (fine) await g.say(ep, hit ? ['A good shot. It even hit! Nice. But did I count the hit? No. I counted you.', 'Calm hand. Clear eye. What more do I want? Nothing.', 'And that is three.'][good - 1] : ['A good shot. “But they are laughing!” Then let them laugh. Is it your mouth?', 'They saw an arrow miss. I saw you do your part. Who looked better?', 'And that is three! The wind took it. Did you shout at the wind? No. Now that is progress.'][good - 1]);
+    else if (hit) await g.say(ep, 'It hit! They cheer! And what did you do? You let go while your arm was still moving. The wind did your work.', 'Shall I praise you for the wind? Then praise me for the sunrise.');
+    else { await g.say(ep, blamed ? 'You were not calm when you let go. Whose job is that? Yours. Good! Then you can fix it. Again.' : '“The wind did it!” Did it? You let go while your arm was moving. That is good news. You cannot fix the wind. You can fix this.'); blamed = true; }
     g.ui.hush();
   }
   bow.removeFromParent(); c.trimLamp(); g.player.rest('Idle');
-  g.frame(ep); await g.say(ep, 'Now without the bow. I name something, you tell me: is it up to you, or not?');
+  g.frame(ep); await g.say(ep, 'Put the bow down. Now I name a thing and you tell me: is it up to you, or not?');
   g.ui.hush(); await sort(c);
   g.frame(ep);
-  const q = await g.ask(ep, 'You are quick. One more thing before you go. If the result is not yours, why aim at all?', ['Because aiming well is worth doing in itself.', 'Then perhaps I should not bother.']);
-  await g.say(ep, q === 0 ? 'Yes. And it hits more often, too. That is a bonus.' : 'And let the wind do everything? No. You have less in your hands than you thought. Hold that part with both of them.', 'When the storm comes tonight, somebody will ask you to control it. Do not try. Ask what is yours to do, and do that.');
+  const q = await g.ask(ep, 'Quick! One more question. The hit is not up to you. So why aim at all?', ['Because it is good to aim well.', 'Then I might as well do nothing.']);
+  await g.say(ep, q === 0 ? 'Yes! And will you hit more often too? Probably. Take that as a gift.' : 'Nothing? Human, who told you that? The wind has its job. You have yours. So do yours, with both hands!', 'A storm is coming tonight. Somebody will shout: “Make it stop!” Can you stop a storm? No. So ask: what is my job here? Then do that.');
   await c.learn(1); g.done(Math.PI - 0.3);
 }
 
@@ -85,12 +85,12 @@ async function shoot(c: Ctx, gust: number, n: number, good: number) {
 }
 
 const CARDS: [string, boolean, string][] = [
-  ['Whether it rains on your wedding day', false, 'Take a cloak. The sky is not yours.'],
+  ['Whether it rains on your wedding day', false, 'Take a coat. The sky is not yours.'],
   ['How carefully you listen to a friend', true, 'All yours, every time.'],
-  ['What people say after you leave the room', false, 'You can only give them something true to talk about.'],
+  ['What people say after you leave the room', false, 'You can do good things. What they say about it is their job.'],
   ['Starting again after a failure', true, 'Yours. Even on the tenth try.'],
-  ['Getting ill', false, 'You can wash and rest and eat well, and that part is yours. The fever is not.'],
-  ['What you do in the moment after anger rises', true, 'The flare comes by itself. The next step is yours.'],
+  ['Getting ill', false, 'You can rest and eat well. That is yours. The fever is not.'],
+  ['What you do when you feel angry', true, 'Anger comes by itself. What you do next is yours.'],
   ['Whether they answer your letter', false, 'Writing a good one is yours. The answer is theirs.'],
 ];
 async function sort(c: Ctx) {

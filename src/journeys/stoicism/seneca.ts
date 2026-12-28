@@ -12,32 +12,32 @@ interface Guest {
 }
 const GUESTS: Guest[] = [
   { who: 'crispus', x: G.x + 9.2, z: G.z + 4, good: false, leaves: 'vain',
-    open: ['The survivor! They told me you were tall, but I had no idea. The gods must have plans for you.'], ask: 'And what will you do next? Whatever it is, I already admire it.',
-    options: ['Borrow money and buy purple again.', 'Never set foot on a ship again.'], reply: ['Brilliant! Bold! Nobody else would dare.', 'Brilliant! So wise! Nobody else would see it.'],
-    after: 'You walk away feeling taller. The flame in your lamp is taller too, and smoking.', supper: 'Crispus agreed with everything you said. Then you contradicted yourself, and he agreed with that.' },
+    open: ['The survivor! In person! They said you were tall, but this tall? Wonderful! The gods must love you!'], ask: 'And what will you do now? I am sure it is brilliant!',
+    options: ['Borrow money and buy purple again.', 'Never set foot on a ship again.'], reply: ['Brilliant! So brave! Nobody else would dare!', 'Brilliant! So wise! Nobody else would think of that!'],
+    after: 'You feel taller as you walk away. The flame in your lamp is taller too. It smokes.', supper: 'Crispus agreed with everything you said. Then you said the opposite. He agreed with that too.' },
   { who: 'drusa', x: G.x + 6.4, z: G.z + 8.6, good: false, leaves: 'mock',
-    open: ['Come here, stand by me. You get the best view of everyone from here.', 'See the one in the patched tunic? Owns a single cup. I am told he talks to it.'], ask: 'Go on, that is funny.',
-    options: ['Laugh.', 'What has he done to you?'], reply: ['There! I knew you were one of us. Now, look at that girl’s hair.', 'Done? Nothing at all. That is what makes it such good sport.'],
-    after: 'You catch yourself looking for what is wrong with the next person.', supper: 'Drusa was very funny about everyone. When you went to fetch bread, you heard laughter, and your own name.' },
-  { who: 'gallus', x: G.x - 2.4, z: G.z + 10.6, good: false, leaves: 'rush',
-    open: ['You missed the games! Forty pairs, and the noise! I do not remember who won. I do not remember going home, either.'], ask: 'Same again tomorrow. Everybody goes. You are coming, yes?',
-    options: ['Did you enjoy it?', 'If everybody goes, I suppose so.'], reply: ['Enjoy it? I was there. Everyone was there. What sort of question is that?', 'That is the spirit! Do not think about it, just come.'],
-    after: 'Your heart is beating faster than it was. You could not say why.', supper: 'Gallus shouted through supper about tomorrow. You left the table louder than you came, and remember none of it.' },
+    open: ['Psst! Come here, next to me. From here you can see everybody.', 'Look at that one, with the patches. He owns one cup. One! They say he talks to it.'], ask: 'Come on, that is funny.',
+    options: ['Laugh.', 'What has he done to you?'], reply: ['There! I knew you were one of us. Now look at that girl’s hair!', 'To me? Nothing. That is why it is so much fun.'],
+    after: 'You look at the next person, and you are already searching for something to laugh at.', supper: 'Drusa made jokes about everyone. When you went to get bread, you heard her laugh. Then you heard your own name.' },
+  { who: 'gallus', x: G.x - 5.6, z: G.z + 9.4, good: false, leaves: 'rush',
+    open: ['You missed the games! Forty fights! And the noise! Who won? No idea! How did I get home? No idea!'], ask: 'Tomorrow again! Everybody is going! You are coming too, yes?',
+    options: ['Did you enjoy it?', 'If everybody goes, I will go too.'], reply: ['Did I enjoy it? I was there! Everybody was there! What kind of question is that?', 'That is the spirit! Do not think! Just come!'],
+    after: 'Your heart is beating faster. You do not know why.', supper: 'Gallus shouted about tomorrow all evening. In the end you were shouting too. You remember nothing.' },
   { who: 'attia', x: G.x - 9, z: G.z + 4.4, good: true, leaves: null,
-    open: ['You have seaweed in your hair. And I have now heard you tell the story of the wreck twice. The wave was bigger the second time.'], ask: 'I am only saying it because nobody else here will.',
-    options: ['Thank you. I had not noticed.', 'That is a bit rude.'], reply: ['Good. Most people sulk. The true version is better, by the way. Tell that one.', 'It is. It is also seaweed. Hold still.'],
-    spoil: { vain: { index: 0, instead: 'People love my stories, actually.', reply: 'You have been talking to Crispus. It wears off. The true version of your story is better, by the way.' }, mock: { index: 0, instead: 'And who did your hair, a goat?', reply: 'You have been standing next to Drusa. That was her voice, not yours. Try again tomorrow.' }, rush: { index: 0, instead: 'What? Sorry. Never mind. What?', reply: 'You did not hear a word. Breathe. I said there is seaweed in your hair.' } },
-    after: 'You feel slightly smaller, and a good deal steadier.', supper: 'Attia told you that you interrupt people. She was right. By the end of supper you had stopped.' },
+    open: ['There is seaweed in your hair. And you have told the story of the wreck twice now. The second time, the wave was bigger.'], ask: 'I say it because nobody else here will.',
+    options: ['Thank you. I did not notice.', 'That is a bit rude.'], reply: ['Good. Most people get angry. By the way, the true story is better. Tell that one.', 'Maybe. It is still seaweed. Hold still.'],
+    spoil: { vain: { index: 0, instead: 'Actually, people love my stories.', reply: 'You talked to Crispus before. I can hear it. The true story is still better.' }, mock: { index: 0, instead: 'And who did your hair? A goat?', reply: 'You stood next to Drusa before. That was her voice, not yours. Try again tomorrow.' }, rush: { index: 0, instead: 'What? Sorry. Never mind. What?', reply: 'You did not listen. Breathe. Seaweed. In your hair.' } },
+    after: 'You feel a little smaller, and much calmer.', supper: 'Attia told you that you interrupt people. She was right. By the end of the evening you had stopped.' },
   { who: 'demetrius', x: G.x - 8.6, z: G.z - 5.6, good: true, leaves: null,
-    open: ['Sit, there is bread. I would offer you a chair, but I gave it away.'], ask: 'You look like someone who has just lost a great deal.',
-    options: ['You own almost nothing. Does it not frighten you?', 'How do you manage?'], reply: ['Owning things frightened me. I lay awake at night counting them. Now I sleep.', 'I ask what I need today. It is always a shorter list than I expected. Bread. Some water. You, to talk to.'],
-    spoil: { vain: { index: 1, instead: 'I am rather more used to finer company.', reply: 'Then you must be hungry. Finer company never offers bread.' }, mock: { index: 1, instead: 'Is it true you talk to your cup?', reply: 'It is an excellent listener. And it has never once repeated what I said. Bread?' }, rush: { index: 1, instead: 'I cannot stay, everyone is going somewhere.', reply: 'Where?' } },
-    after: 'You notice that you are not hungry, and that you were not cold after all.', supper: 'Demetrius ate little and laughed often. For an hour you forgot to miss your cargo.' },
+    open: ['Sit down. The ground costs nothing. Here, bread.'], ask: 'So you lost everything? Good! Now you will find out how strong you are. Lucky people never find out.',
+    options: ['You own almost nothing. Are you not afraid?', 'How do you live like this?'], reply: ['I was afraid when I owned things. Every night I counted them. Now I own nothing, and I sleep well.', 'I ask: what do I need today? Bread. Water. Somebody to talk to. Look, I have all three.'],
+    spoil: { vain: { index: 1, instead: 'I am used to better company.', reply: 'Good. And does better company give you bread? No? Then take some of mine.' }, mock: { index: 1, instead: 'Is it true you talk to your cup?', reply: 'Who says so? People talk. My belly makes noises too, and I do not listen to it. Bread?' }, rush: { index: 1, instead: 'I have to go. Everybody is going somewhere!', reply: 'Where?' } },
+    after: 'You notice that you are not hungry any more. You do not feel poor, either.', supper: 'Demetrius ate little and laughed a lot. For one hour you forgot your cargo.' },
   { who: 'timon', x: G.x + 9.6, z: G.z - 4.6, good: true, leaves: null,
-    open: ['Oh. You. I was at the helm, you know. When it happened.', 'If you came to shout at me, go ahead. This is my third cup.'], ask: 'I keep going over it. If I had turned a moment sooner.',
-    options: ['Nobody could have held her in that sea. Come and eat something.', 'Well, somebody was steering.'], reply: ['You are the first person to ask me to sit down. All right. Yes. Thank you.', 'He puts the cup down. “Yes,” he says. “Somebody was.”'],
-    spoil: { vain: { index: 0, instead: 'It was my cargo. Think how I feel.', reply: 'Yes. Of course. Sorry.' }, mock: { index: 0, instead: 'Lovely steering, by the way.', reply: 'He laughs along with you. It is not a good laugh.' }, rush: { index: 0, instead: 'Cheer up! Have another!', reply: 'He has another.' } },
-    after: 'He sits up a little straighter when you leave than when you came.', supper: 'Timon hardly spoke at first. Then you asked him to explain the stars to you, and he did, for an hour, with both hands.' },
+    open: ['Oh. It is you. I was at the helm, you know. When it happened.', 'Do you want to shout at me? Go on. This is my third cup.'], ask: 'I think about it all the time. If I had turned a little sooner …',
+    options: ['Nobody could save a ship in that storm. Come and eat something.', 'Well, somebody was steering.'], reply: ['Nobody else asked me to sit with them. Yes. All right. Thank you.', 'He puts the cup down. “Yes,” he says. “Somebody was.”'],
+    spoil: { vain: { index: 0, instead: 'It was my cargo. Think about how I feel!', reply: 'Yes. Of course. Sorry.' }, mock: { index: 0, instead: 'Lovely steering, by the way.', reply: 'He laughs with you. It is not a happy laugh.' }, rush: { index: 0, instead: 'Cheer up! Have another drink!', reply: 'He has another.' } },
+    after: 'When you leave, he sits up a little straighter.', supper: 'At first Timon hardly spoke. Then you asked him about the stars. He explained them for an hour, with both hands.' },
 ];
 
 /** Garden party. Company rubs off: what the last person was like changes what you can say to the next one. */
@@ -48,8 +48,8 @@ export async function seneca(c: Ctx) {
   for (const q of GUESTS) { const a = c.person(q.who, q.x, q.z); a.face(q.who === 'drusa' ? { x: G.x, z: G.z } : { x: G.x + (q.x - G.x) * 1.4, z: G.z + (q.z - G.z) * 0.3 }); people.set(q.who, a); }
   people.get('timon')!.rest('Sit_Floor_Idle'); people.get('demetrius')!.rest('Sit_Floor_Idle');
   g.goal('Follow the music to the garden'); await g.visit(sen, 'Talk'); g.frame(sen);
-  await g.say(sen, 'Welcome, welcome. Seneca. I write plays, I advise emperors, and I eat too well. I know exactly how far I am from wise.', 'So I will only tell you what I learned the hard way. I never come home from a crowd with the character I took out.',
-    'Greedier. Crueller, some days. Not because anyone argued me into it. I simply stood next to it for an afternoon.', 'There are six guests in my garden and three places at your table. Talk to them. Watch your lamp while you do. Then choose who sits with you tonight.');
+  await g.say(sen, 'Welcome, welcome! I am Seneca. I write about the simple life, and I am very rich. You may laugh. I do too.', 'I am not your doctor. I am sick too, and my bed is next to yours. But I can tell you what helps me.',
+    'When I go into a crowd, I come home a worse man. More greedy, more proud, more cruel. Nobody told me to. I only stood next to it.', 'I have six guests here, and your table has three places. Talk to them, and watch your lamp. Then choose who sits with you tonight.');
   g.done();
 
   let taint: Taint = null; const met = new Set<Who>(), seated = new Set<Who>(), offs: (() => void)[] = [];
@@ -57,7 +57,7 @@ export async function seneca(c: Ctx) {
   const smoke = () => { if (taint) { light.tint('#ffd9c0', '#b8405a'); light.power = 1.25; } else { light.tint('#fff0b8', '#ff7a1c'); c.trimLamp(); } };
   const invite = async (q: Guest, a: Actor) => {
     if (seated.has(q.who)) { if (await g.ask(null, ['{0} has a place at your table.', a.name], ['Leave it that way.', 'Give the place to someone else.'])) seated.delete(q.who); return; }
-    if (seated.size >= 3) { await g.say(null, 'Your table is full. Free a place first if you want this one.'); return; }
+    if (seated.size >= 3) { await g.say(null, 'Your table is full. First free a place, then you can invite this guest.'); return; }
     if ((await g.ask(null, ['Ask {0} to sit at your table tonight?', a.name], ['Yes, offer a place.', 'Not now.'])) === 0) { seated.add(q.who); g.sound.good(); a.gesture('Cheer'); }
   };
   label();
@@ -67,7 +67,7 @@ export async function seneca(c: Ctx) {
       g.frame(a);
       if (!met.has(q.who)) {
         await g.say(a, ...q.open); const sp = taint ? q.spoil?.[taint] : undefined;
-        if (sp) await g.say(null, 'You know what you want to say. Something else gets there first.');
+        if (sp) await g.say(null, 'You know what you want to say. But something else comes out first.');
         const i = await g.ask(a, q.ask, q.options, sp); const spoken = sp && i === sp.index ? sp.reply : q.reply[i], told = spoken.startsWith('He ');
         await g.say(told ? null : a, spoken); taint = q.leaves; smoke(); await g.say(null, q.after); met.add(q.who); if (mark) { mark = false; off(); off = g.spot(() => a.pos, 'Talk', () => void run(), { mark: false }); }
       } 
@@ -85,14 +85,15 @@ export async function seneca(c: Ctx) {
     const homes = [...seated].map((who, i) => { const a = people.get(who)!, q = GUESTS.find((x) => x.who === who)!, [x, z, t] = seats[i]; a.lift = 0.62; a.at(G.x + x, G.z + z, t).rest('Sit_Chair_Idle'); return () => { a.lift = 0; a.at(q.x, q.z).rest(who === 'timon' || who === 'demetrius' ? 'Sit_Floor_Idle' : 'Idle'); }; });
     g.player.at(G.x, G.z + 3.1, Math.PI); sen.at(G.x - 9, G.z + 9); g.cut(V(G.x + 3, G.h + 3.5, G.z + 4.9), V(G.x, G.h + 1.2, G.z - 0.6)); g.shot(V(G.x + 1.6, G.h + 3.4, G.z + 5.3), V(G.x, G.h + 1.2, G.z - 0.6), 0.12); g.raise(0.08); await g.ui.fade(false, 600);
     const good = GUESTS.filter((q) => seated.has(q.who) && q.good).length;
-    for (const who of seated) await g.say(null, GUESTS.find((q) => q.who === who)!.supper);
-    taint = good === 3 ? null : 'vain'; smoke(); g.ui.hush(); await g.wait(0.8); await g.ui.fade(true, 500); homes.forEach((f) => f()); sen.at(G.x - 1.5, G.z + 8.4, 0.2); g.place(G.x - 1, G.z + 11.2, Math.PI); g.frame(sen); await g.ui.fade(false, 500);
+    g.watch(g.player.headPos(), [...seated].map((who) => people.get(who)!));
+    for (const who of seated) { g.player.lookAt = people.get(who)!; await g.say(null, GUESTS.find((q) => q.who === who)!.supper); }
+    taint = good === 3 ? null : 'vain'; smoke(); g.ui.hush(); await g.wait(0.8); await g.ui.fade(true, 500); g.watch(null); homes.forEach((f) => f()); sen.at(G.x - 1.5, G.z + 8.4, 0.2); g.place(G.x - 1, G.z + 11.2, Math.PI); g.frame(sen); await g.ui.fade(false, 500);
     if (good === 3) break;
-    await g.say(sen, good === 2 ? 'Nearly. How does your lamp look?' : 'And how does your lamp look now?', 'You chose somebody who made you feel good. That is not the same as somebody who makes you good.', 'Think it over. Who told you something true? Who showed you how to need less? And who was better off because you were there?'); taint = null; smoke(); g.done(); label();
+    await g.say(sen, good === 2 ? 'Almost! And how is your lamp?' : 'And how is your lamp now?', 'You chose somebody who made you feel good. I know that mistake. I made it with an emperor. To feel good is one thing. To become good is another.', 'Think again. Who told you the truth? Who needs very little? And who felt better because you were there?'); taint = null; smoke(); g.done(); label();
   }
   offs.forEach((f) => f());
-  await g.say(sen, 'Look at that flame. Clear as glass.', 'A friend who tells you the truth. A friend who shows you how little you need.');
-  const t = await g.ask(sen, 'But why Timon? He had nothing to teach you.', ['He needed company more than I needed a teacher.', 'Explaining it to him made it clearer to me.']);
-  await g.say(sen, t === 0 ? 'Yes. Welcome the people you can help. And you will find it goes both ways: we learn while we teach.' : 'Ha! You have found my favourite part. We learn while we teach.', 'As for the others: be polite, wish them well, help them if they ask. You need not hate them for being many, nor copy them for it.');
+  await g.say(sen, 'Look at that flame! Clear as glass.', 'One friend tells you the truth. One friend shows you how little you need. That is better medicine than anything I own.');
+  const t = await g.ask(sen, 'But why Timon? What can he teach you?', ['He needed a friend more than I needed a teacher.', 'When I explained things to him, I understood them better myself.']);
+  await g.say(sen, t === 0 ? 'Yes! Look for people who make you better. And welcome people you can help. It works both ways: we learn while we teach.' : 'Ha! That is my favourite part. We learn while we teach. Why do you think I talk so much?', 'And the others? Do not copy them because they are many. Do not hate them because they are different. Be kind, and go home early.');
   await c.learn(2); g.done(0.9);
 }

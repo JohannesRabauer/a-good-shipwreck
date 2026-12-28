@@ -111,6 +111,7 @@ function blobs(list: [number, number, number, number, number?][], color: string)
   return g;
 }
 
+const V1 = new THREE.Vector3(), V2 = new THREE.Vector3(), Q1 = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), E1 = new THREE.Euler();
 let phase = 0;
 export class Actor {
   root = new THREE.Group();
@@ -127,8 +128,9 @@ export class Actor {
   follow: { target: () => THREE.Vector3; gap: number } | null = null;
   lift = 0;
   idle = 'Idle';
-  lookAt: THREE.Vector3 | null = null;
-  private headTurn = 0; private staff?: THREE.Mesh;
+  /** Whoever or whatever this person is paying attention to. */
+  lookAt: Actor | THREE.Vector3 | null = null;
+  private pose = new THREE.Quaternion(); private gaze = { yaw: 0, pitch: 0, on: 0 }; private staff?: THREE.Mesh;
 
   constructor(private models: Models, public look: Look, private terrain: Terrain) {
     this.body = clone(models.chars.mage) as THREE.Group;
@@ -183,6 +185,7 @@ export class Actor {
     this.body.scale.setScalar((look.scale ?? 1) * 1.0);
     this.root.add(this.body);
     this.mixer = new THREE.AnimationMixer(this.body);
+    this.pose.copy(hb.quaternion);
     this.play('Idle', 0); this.mixer.setTime((phase += 0.77));
   }
 
@@ -231,13 +234,25 @@ export class Actor {
       let d = this.faceAngle - this.root.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d));
       this.root.rotation.y += d * damp(9, dt);
     }
-    this.mixer.update(dt);
+    // The mixer only writes bones whose animated value changed, so last frame's head turn has to be taken back
+    // first. Otherwise it adds up in every calm pose and the head wanders off.
+    const hb = this.bones.get('head')!; hb.quaternion.copy(this.pose); this.mixer.update(dt); this.pose.copy(hb.quaternion);
     if (this.staff) { const v = this.root.worldToLocal(this.bones.get('handslot.r')!.getWorldPosition(new THREE.Vector3())); this.staff.position.set(v.x, 1.05, v.z + 0.06); }
-    // Heads follow whoever they are listening to, within what a neck allows.
-    let want = 0;
-    if (this.lookAt) { let d = Math.atan2(this.lookAt.x - this.pos.x, this.lookAt.z - this.pos.z) - this.root.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); want = Math.abs(d) < 1.9 ? clamp(d, -0.9, 0.9) : 0; }
-    this.headTurn += (want - this.headTurn) * damp(5, dt);
-    const hb = this.bones.get('head')!; hb.rotateY(this.headTurn);
+    this.attend(dt, hb);
     if (this.speaking > 0) { this.speaking -= dt; hb.rotateX(Math.sin(performance.now() * 0.009) * 0.045); }
+  }
+  /** Aim the face at whoever we are listening to, whatever the body is doing, within what a neck allows. */
+  private attend(dt: number, hb: THREE.Bone) {
+    const l = this.lookAt, k = this.gaze, turn = this.root.rotation.y; hb.getWorldQuaternion(Q1);
+    const lying = V1.set(0, 1, 0).applyQuaternion(Q1).y < 0.5;
+    k.on += ((l && !lying ? 1 : 0) - k.on) * damp(6, dt); if (k.on < 0.01) { k.yaw = k.pitch = 0; return; }
+    if (l && !lying) {
+      const eye = this.headPos(V1), to = l instanceof Actor ? l.headPos(V2) : V2.copy(l), dx = to.x - eye.x, dz = to.z - eye.z;
+      const at = Math.atan2(dx, dz), d = Math.atan2(Math.sin(at - turn), Math.cos(at - turn));
+      if (Math.abs(d) > 0.5 && this.idle === 'Idle' && !this.walk && !this.follow) this.faceAngle = at;
+      k.yaw += (clamp(d, -1.3, 1.3) - k.yaw) * damp(8, dt); k.pitch += (clamp(Math.atan2(to.y - eye.y, Math.hypot(dx, dz)), -0.45, 0.4) - k.pitch) * damp(8, dt);
+    }
+    Q1.slerp(Q2.setFromEuler(E1.set(-k.pitch, turn + k.yaw, 0, 'YXZ')), k.on * 0.94);
+    hb.quaternion.copy(hb.parent!.getWorldQuaternion(Q2).invert().multiply(Q1));
   }
 }

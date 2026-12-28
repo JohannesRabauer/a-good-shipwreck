@@ -131,29 +131,46 @@ export class Game {
     const d = to.clone().sub(from), l = d.length(); this.ray.set(from, d.normalize()); this.ray.far = l;
     return Math.min(1, (this.ray.intersectObjects(this.solids, false)[0]?.distance ?? l) / l);
   }
-  /** Two people talking: seen from the side so neither hides the other, from whichever side has a clear view. */
+  /** Two people talking, seen from the side so both faces show, from the spot with the clearest view of both. */
   frame(a: Actor, close = 1) {
-    this.free = false; const p = this.player.pos, q = a.pos; let dx = q.x - p.x, dz = q.z - p.z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
-    const upright = innerHeight > innerWidth, k = close * (upright ? 1.45 : 1), gap = Math.min(l, 4), look = V(q.x - dx * gap * 0.36, q.y + 1.35, q.z - dz * gap * 0.36);
-    let best: THREE.Vector3 | null = null, score = -1;
-    for (const side of [-1, 1]) {
-      const pos = V(look.x - dx * 3.3 * k - dz * 2.9 * k * side, 0, look.z - dz * 3.3 * k + dx * 2.9 * k * side); pos.y = Math.max(q.y + 2.5, this.terrain.height(pos.x, pos.z) + 1.3);
-      const open = this.clear(look, pos), s = open - pos.distanceTo(this.camera.position) * 0.012; if (open < 1) pos.lerp(look, 1 - open + 0.06);
+    this.free = false; const p = this.player.pos, q = a.pos; let dx = q.x - p.x, dz = q.z - p.z, l = Math.hypot(dx, dz);
+    if (l < 0.05) { dx = 0; dz = 1; l = 1; } dx /= l; dz /= l;
+    if (l < 2) { p.x = q.x - dx * 2; p.z = q.z - dz * 2; this.terrain.constrain(p); p.y = this.terrain.height(p.x, p.z) + this.player.lift; l = 2; } // room for two heads
+    const upright = innerHeight > innerWidth, gap = Math.min(l, 4), look = V(q.x - dx * gap * 0.5, q.y + 1.35, q.z - dz * gap * 0.5);
+    const heads = [V(p.x, p.y + 1.6, p.z), V(q.x, q.y + 1.5, q.z)], others = this.actors.filter((o) => o !== a && o !== this.player);
+    let best: THREE.Vector3 | null = null, score = -1e9;
+    for (const side of [-1, 1]) for (const along of [0, 0.35, -0.35]) for (const far of [1, 0.8]) {
+      const r = 4.5 * close * far * (upright ? 1.45 : 1), sx = -dz * side, sz = dx * side, n = Math.hypot(1, along);
+      const pos = V(look.x + ((sx + dx * along) / n) * r, 0, look.z + ((sz + dz * along) / n) * r); pos.y = Math.max(q.y + 2.3, this.terrain.height(pos.x, pos.z) + 1.2);
+      let s = -Math.abs(along) * 0.6 - (1 - far) - pos.distanceTo(this.camera.position) * 0.01;
+      for (const h of heads) {
+        // A column just beside the line of sight still fills half the picture, so look past both sides of each head.
+        for (const o of [-0.55, 0, 0.55]) if (this.clear(V(h.x + dx * o, h.y, h.z + dz * o), pos) < 0.98) s -= 1.5;
+        for (const o of others) { const t = clamp(((o.pos.x - pos.x) * (h.x - pos.x) + (o.pos.z - pos.z) * (h.z - pos.z)) / ((h.x - pos.x) ** 2 + (h.z - pos.z) ** 2), 0, 0.92), d = Math.hypot(pos.x + (h.x - pos.x) * t - o.pos.x, pos.z + (h.z - pos.z) * t - o.pos.z); if (d < 0.9) s -= 1.2; }
+      }
       if (s > score) { score = s; best = pos; }
     }
     this.shot(best!, look); this.raise(upright ? 0.16 : 0.1);
-    this.player.face(q); a.face(p); a.lookAt = p; this.player.lookAt = q;
+    this.player.face(q); a.face(p); this.meet(a);
   }
+  /** The player and this person look at each other. Every spoken line does this, so whoever talks has the attention. */
+  private meet(a: Actor) {
+    if (a === this.player) return; this.player.lookAt = a; a.lookAt = this.player;
+    if (/Walking|Running/.test(this.player.current)) this.player.play(this.player.idle);
+  }
+  /** Everyone stops looking at each other, or turns to one thing. */
+  watch(at: THREE.Vector3 | null, who = this.actors) { for (const a of who) a.lookAt = at; }
   /** Shift the picture up by a share of the screen height, to leave room for text below. */
   raise(k: number) { this.liftTo = k; }
   async say(a: Actor | null, ...lines: Line[]) {
     this.free = false;
+    if (a) this.meet(a);
     for (const t of lines) { if (a) { a.speaking = Math.min(4, t.length * 0.05); if (Math.random() < 0.4 && a.idle === 'Idle') a.gesture('Interact'); } await this.ui.say(a?.name ?? '', t); }
   }
   async ask(a: Actor | null, text: Line, options: string[], spoiled?: { index: number; instead: string }) {
-    this.free = false; if (a) a.speaking = 2; const i = await this.ui.choose(a?.name ?? '', text, options, spoiled); this.sound.soft(); return i;
+    this.free = false; if (a) { this.meet(a); a.speaking = 2; } const i = await this.ui.choose(a?.name ?? '', text, options, spoiled); this.sound.soft(); return i;
   }
-  done(yaw?: number) { this.ui.hush(); for (const a of this.actors) a.lookAt = null; this.release(yaw); }
+  done(yaw?: number) { this.ui.hush(); this.watch(null); this.release(yaw); }
   place(x: number, z: number, turn: number) { this.player.at(x, z, turn); this.yaw = turn; this.camera.position.set(x - Math.sin(turn) * 8, this.player.pos.y + 4, z - Math.cos(turn) * 8); this.look.copy(this.player.pos).y += 1.6; }
 
   // --- Loop ------------------------------------------------------------------------
