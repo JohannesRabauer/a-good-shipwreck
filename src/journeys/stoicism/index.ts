@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Game, V } from '../../engine/game';
+import { language, missing, put, register, setLanguage, tr, watch } from '../../engine/i18n';
 import { Ctx, load } from './context';
 import { epictetus } from './epictetus';
 import { epilogue } from './epilogue';
@@ -9,13 +10,17 @@ import { goat, marcus } from './marcus';
 import { seneca } from './seneca';
 import { settle, storm } from './storm';
 import { AT, LOOKS, MOODS, SPEC, buildWorld } from './world';
+import { DE } from './text.de';
 import { zeno } from './zeno';
+
+register('de', DE);
 
 const SCENES = [zeno, epictetus, seneca, marcus, hierocles, storm, epilogue];
 /** Where a returning player picks the story up again. */
 const RESUME = [[3.5, 74.5, 2.6], [-8, 61, -1], [AT.terrace.x - 3, AT.terrace.z - 7, Math.PI], [AT.garden.x + 9, AT.garden.z - 4, 1.8], [AT.hollow.x + 9, AT.hollow.z + 6, 1], [AT.theatre.x + 3, AT.theatre.z - 7, 2.8], [-6.6, 68.4, 2.2]];
 
 export async function startStoicism(canvas: HTMLCanvasElement, progress: (t: number) => void) {
+  watch(() => { document.documentElement.lang = language(); document.title = tr('A Good Shipwreck'); });
   const g = new Game(canvas, SPEC, new THREE.Vector2(3, 86));
   await Promise.all([g.models.load(progress), document.fonts.load('800 20px Alegreya'), document.fonts.load('500 20px "Alegreya Sans"')]);
   const w = buildWorld(g); g.player = g.actor(LOOKS.you, 0, 72);
@@ -23,7 +28,8 @@ export async function startStoicism(canvas: HTMLCanvasElement, progress: (t: num
 
   g.sky.set(MOODS.dawn, true); g.player.at(3.5, 74.5, 2.6).rest('Lie_Idle'); g.free = false; g.goal('');
   const wide = innerWidth > innerHeight; g.cut(wide ? V(-7.5, 3.4, 67) : V(-3, 4.6, 64), wide ? V(7, 2.4, 82) : V(5, 3.2, 80));
-  g.ui.onSound = () => { g.sound.setMuted(!g.sound.muted); return g.sound.muted; }; if (g.sound.muted) document.getElementById('sound')!.textContent = 'Sound off';
+  g.ui.onSound = () => { g.sound.setMuted(!g.sound.muted); return g.sound.muted; }; if (g.sound.muted) put(document.getElementById('sound')!, 'Sound off');
+  g.ui.onLanguage = () => setLanguage(language() === 'de' ? 'en' : 'de');
   g.ui.onLogbook = () => { if (!g.ui.overlay) g.ui.logbook(LESSONS.slice(0, save.stage), LESSONS.length, save.notes, (id, t) => { save.notes[id] = t; c.store(); }, [{ label: 'Start the story again', fn: () => void g.ui.confirm('Start again from the beach? This erases your progress and your notes.', 'Erase and start again', 'Keep playing').then((y) => { if (y) { c.wipe(); location.reload(); } }) }]); };
   g.run();
 
@@ -39,6 +45,6 @@ export async function startStoicism(canvas: HTMLCanvasElement, progress: (t: num
   else g.ui.title('A Good Shipwreck', 'You lost everything last night. Walk up the island, meet five Stoics, and find out what the sea could not take.',
     old && old.stage > 0 ? [{ label: 'Continue', fn: () => go(Math.min(old.stage, SCENES.length - 1)) }, { label: 'Start over', fn: () => { save.notes = {}; save.goat = false; c.wipe(); go(0); } }] : [{ label: 'Wake up', fn: () => go(0) }],
     'About half an hour. Best with sound. Your progress is saved in this browser.');
-  if (import.meta.env.DEV) Object.assign(window, { g, w, c, MOODS, THREE });
+  if (import.meta.env.DEV) Object.assign(window, { g, w, c, MOODS, THREE, missing });
   Object.assign(window, { ready: true });
 }

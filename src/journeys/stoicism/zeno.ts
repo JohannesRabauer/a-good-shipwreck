@@ -28,7 +28,7 @@ export async function zeno(c: Ctx) {
   for (const [id, obj, label, at] of things) {
     const p0 = obj.position.clone(); let state = 0;
     const off = g.spot(p0, label, async () => {
-      if (state) return; state = 2; left--; off(); first ||= id; busy = true; g.free = false; g.player.gesture('PickUp'); await g.wait(1); obj.visible = false; saved.push(id); g.sound.soft(); busy = false; g.free = true; g.goal(`Saved: ${saved.length} of 3 things. The water is rising`);
+      if (state) return; state = 2; left--; off(); first ||= id; busy = true; g.free = false; g.player.gesture('PickUp'); await g.wait(1); obj.visible = false; saved.push(id); g.sound.soft(); busy = false; g.free = true; g.goal(['Saved: {0} of 3 things. The water is rising', saved.length]);
     }, { lift: 1.6, radius: 2.2 }); offs.push(off);
     offs.push(g.tick((dt) => {
       if (state === 2) return;
@@ -55,10 +55,10 @@ export async function zeno(c: Ctx) {
   // --- What it meant -------------------------------------------------------------------
   c.save.helpedFirst = first === 'timon'; g.free = false; await g.ui.fade(true, 700);
   timon.at(-3, 63.4, -0.9).rest('Sit_Floor_Idle'); w.mast.rotation.copy(mastHome); g.place(-7.9, 68.6, 3.1); old.rest('Sit_Floor_Idle'); g.frame(old); await g.wait(0.7); await g.ui.fade(false, 700);
-  const haul = saved.length === 0 ? 'nothing you could sell' : saved.length === 1 ? 'one thing you could sell' : `${saved.length === 2 ? 'two' : 'three'} things you could sell`;
-  if (first === 'timon') await g.say(old, `So. A sailor with a sore foot, and ${haul}.`, 'You went past gold to reach him. I watched you. You did not stop to work it out.');
-  else if (freed) await g.say(old, `So. A sailor with a sore foot, and ${haul}.`, 'You got to your cargo before you got to the man. Do not flinch, I am not scolding you. Just notice it.', 'Next time you will be a little quicker to hear him. That is how it works. Nobody starts out finished.');
-  else await g.say(old, `So: ${haul}. I lifted the mast off the boy myself. He will limp for a week.`, 'You heard him, I think. Do not flinch, I am not scolding you. Notice it, and be quicker next time. Nobody starts out finished.');
+  const haul = saved.length === 0 ? 'nothing you could sell' : saved.length === 1 ? 'one thing you could sell' : saved.length === 2 ? 'two things you could sell' : 'three things you could sell';
+  if (first === 'timon') await g.say(old, ['So. A sailor with a sore foot, and {0}.', haul], 'You went past gold to reach him. I watched you. You did not stop to work it out.');
+  else if (freed) await g.say(old, ['So. A sailor with a sore foot, and {0}.', haul], 'You got to your cargo before you got to the man. Do not flinch, I am not scolding you. Just notice it.', 'Next time you will be a little quicker to hear him. That is how it works. Nobody starts out finished.');
+  else await g.say(old, ['So: {0}. I lifted the mast off the boy myself. He will limp for a week.', haul], 'You heard him, I think. Do not flinch, I am not scolding you. Notice it, and be quicker next time. Nobody starts out finished.');
   const wrong = ['A blow to the head could take that tonight.', '', 'One rumour in Athens would take that by noon.'];
   for (let ok = false, again = false; !ok; again = true) {
     const i = await g.ask(old, again ? 'Try again. What was out there with you, in the worst of it, that no wave could reach?' : 'The sea took jars and gold. One day it will be your health, or your name. What can it never take?', ['My skill as a trader.', 'How I choose to act.', 'My good reputation.']);

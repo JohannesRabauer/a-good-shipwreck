@@ -27,7 +27,7 @@ export async function hierocles(c: Ctx) {
   const eat = await g.ask(hi, 'So let us begin in the middle. When did you last eat?', ['Before the wreck, I think.', 'There are more important things.']); await g.say(hi, eat === 0 ? 'Here. Bread, and olives. No arguing.' : 'You are inside the rings too, you know. Here. Bread, and olives.', 'Now look outward. There are four people out there with dark lamps. Go to them. Hear what they need. And draw each of them one ring closer.'); g.done(); ring(0);
 
   function ring(i: number) { const m = w.rings[i].material; g.sound.chord([i, i + 2, i + 4]); void g.tween(1.2, (t) => { m.color.set('#8d86a0').lerp(new THREE.Color('#ffc05a').multiplyScalar(2), t); m.opacity = 0.55 + 0.45 * t; }); }
-  let lit = 0; const goal = () => g.goal(`Lamps lit: ${lit} of 4`); goal();
+  let lit = 0; const goal = () => g.goal(['Lamps lit: {0} of 4', lit]); goal();
   await Promise.all(SOULS.map(async (s) => {
     const a = c.cast.get(s.who)!; await g.visit(a, s.who === 'tanit' ? 'Go to her' : 'Talk'); g.frame(a);
     for (const st of s.steps) {

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Game } from '../../engine/game';
 import { clamp, damp } from '../../engine/math';
+import { put } from '../../engine/i18n';
 import { h } from '../../engine/ui';
 
 export interface Claim { text: string; added: boolean }
@@ -32,8 +33,8 @@ export class Shade {
     const note = h('p', '', head); const list: HTMLButtonElement[] = [];
     await new Promise<void>((res) => {
       claims.forEach((x) => { const b = g.ui.button('', x.text, () => {
-        if (x.added) { if (b.classList.contains('gone')) return; b.classList.add('gone'); g.sound.soft(); left--; this.want = 0.3 + 0.9 * (left / full); note.textContent = left ? 'It got smaller. There is more.' : 'Only what happened is left.'; if (!left) { list.forEach((y, i) => { if (!claims[i].added) y.classList.add('kept'); }); res(); } }
-        else { note.textContent = 'That really happened. Leave it. Which ones did you add?'; g.sound.low(); this.want = Math.min(1.7, this.want + 0.15); b.classList.add('kept'); window.setTimeout(() => left && b.classList.remove('kept'), 900); }
+        if (x.added) { if (b.classList.contains('gone')) return; b.classList.add('gone'); g.sound.soft(); left--; this.want = 0.3 + 0.9 * (left / full); put(note, left ? 'It got smaller. There is more.' : 'Only what happened is left.'); if (!left) { list.forEach((y, i) => { if (!claims[i].added) y.classList.add('kept'); }); res(); } }
+        else { put(note, 'That really happened. Leave it. Which ones did you add?'); g.sound.low(); this.want = Math.min(1.7, this.want + 0.15); b.classList.add('kept'); window.setTimeout(() => left && b.classList.remove('kept'), 900); }
       }); list.push(b); });
       g.ui.tray.replaceChildren(note, ...list); g.bot = () => list.find((b, i) => claims[i].added && !b.classList.contains('gone'))?.click();
     });

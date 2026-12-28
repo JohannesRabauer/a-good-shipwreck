@@ -16,7 +16,7 @@ export async function marcus(c: Ctx) {
   await g.say(em, 'Stay near the lamp a moment. The evening fog in this hollow does something odd.', 'I am Marcus. I run an empire, which mostly means reading letters about things that went wrong.', 'Out there, the fog gives a body to whatever you are telling yourself. There are four of them tonight. I think they are yours.');
   await g.say(em, 'Do not run from them. They grow when you turn your back. Walk up, stand still, and ask one question.', 'What happened? And what did I add?'); g.done();
 
-  let done = 0; const goal = () => g.goal(`Shadows looked at: ${done} of 4`); goal();
+  let done = 0; const goal = () => g.goal(['Shadows looked at: {0} of 4', done]); goal();
   const face = async (x: number, z: number, head: string, claims: Claim[], reveal: (at: THREE.Vector3) => Promise<void> | void) => {
     const s = new Shade(g, x, z, 1.25); await g.visit(s.root.position, 'Stand and look', { radius: 4, lift: 4.6 });
     g.free = false; g.player.play('Idle'); const p = g.player.pos, q = s.root.position, dx = q.x - p.x, dz = q.z - p.z, l = Math.hypot(dx, dz) || 1; g.player.face(q); g.goal('');

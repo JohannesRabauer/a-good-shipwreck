@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { pulse } from '../../engine/effects';
 import { V } from '../../engine/game';
+import { put } from '../../engine/i18n';
 import { clamp, smooth } from '../../engine/math';
 import { h } from '../../engine/ui';
 import type { Ctx } from './context';
@@ -42,7 +43,7 @@ export async function storm(c: Ctx) {
     g.player.play('Walking_A'); const back = near(-3.6 - b.scale.x, slot(i)); void g.tween(1.5, (k) => { g.player.at(st.x + (back.x - st.x) * k, st.z + (back.z - st.z) * k, g.player.root.rotation.y); });
     await g.tween(1.6, (k) => { const e = near(-1.4, slot(i)); b.position.set(from.x + (e.x - from.x) * k, from.y, from.z + (e.z - from.z) * k); b.rotation.x = k * 1.6; b.rotation.z = k; }); const y0 = b.position.y, p0 = b.position.clone();
     await g.tween(0.45, (k) => { b.position.set(p0.x + (to.x - p0.x) * k, y0 + (rim - b.scale.y * 0.62 - y0) * k * k, p0.z + (to.z - p0.z) * k); }); g.sound.thud(); b.scale.x = Math.max(b.scale.x, 2.1); b.scale.z = Math.max(b.scale.z, 2.6); filled++; pulse(g, V(to.x, rim, to.z), '#c9d6f0', 4, 0.8); g.player.play('Idle');
-    if (i === 1) crew.forEach((a, k) => { a.play('Idle'); a.follow = { target: () => g.player.pos, gap: 3 + k * 1.3 }; }); await g.wait(0.4); g.done(); g.goal(`Stones in the gap: ${filled} of 3`);
+    if (i === 1) crew.forEach((a, k) => { a.play('Idle'); a.follow = { target: () => g.player.pos, gap: 3 + k * 1.3 }; }); await g.wait(0.4); g.done(); g.goal(['Stones in the gap: {0} of 3', filled]);
   };
   await Promise.all([solo(0), solo(2)]); await solo(1); settle(c);
   await g.say(null, 'What was blocking the road is the road.'); g.done(); g.goal('Cross, and climb to the beacon');
@@ -71,12 +72,13 @@ export async function storm(c: Ctx) {
 
 /** Shelter the flame when the gust comes, open your hands when it passes. */
 async function kindle(c: Ctx) {
-  const { g, w } = c, bar = h('i'), note = h('p'); g.ui.tray.replaceChildren(note, h('div', 'bar', bar)); note.textContent = g.touch ? 'Hold anywhere to shelter the flame from a gust. Let go to give it air.' : 'Hold the mouse or Space to shelter the flame from a gust. Let go to give it air.';
+  const { g, w } = c, bar = h('i'), note = h('p'); g.ui.tray.replaceChildren(note, h('div', 'bar', bar)); put(note, g.touch ? 'Hold anywhere to shelter the flame from a gust. Let go to give it air.' : 'Hold the mouse or Space to shelter the flame from a gust. Let go to give it air.'); let told = '';
+  const tell = (s: string) => { if (s !== told) { told = s; put(note, s); } };
   let fire = 0.3, clock = 0, tries = 0; await g.wait(0.6); g.pointer.down = false; let robot = false; g.bot = () => { robot = true; }; const wind = g.share.uniforms.wind; let gusting = false;
   await new Promise<void>((res) => { const off = g.tick((dt) => {
     clock += dt; const cyc = clock % 5.2, warn = cyc > 2.6 && cyc < 3.3, gust = cyc >= 3.3 && cyc < 4.9; const hold = robot ? warn || gust : g.pointer.down || g.key(' ');
     if (gust && !gusting) g.sound.whoosh(); gusting = gust; wind.value = gust ? 5 : 2.2; fire += dt * (gust ? (hold ? -0.012 : -0.42) : hold ? -0.035 : 0.088); fire = clamp(fire); bar.style.width = `${fire * 100}%`; w.beacon.power = 0.12 + fire * 0.55; w.lamp.power = 0.6;
-    if (clock > 2) note.textContent = gust ? (hold ? 'Hold on.' : 'Shelter it!') : warn ? 'A gust is coming.' : hold ? 'It needs air. Open your hands.' : 'It is taking.'; if (fire <= 0.02) { fire = 0.3; clock = 0; tries++; g.sound.low(); note.textContent = ['Out. Light it again.', 'Out. Again.', 'Again. Nobody is counting but you.'][Math.min(tries - 1, 2)]; }
+    if (clock > 2) tell(gust ? (hold ? 'Hold on.' : 'Shelter it!') : warn ? 'A gust is coming.' : hold ? 'It needs air. Open your hands.' : 'It is taking.'); if (fire <= 0.02) { fire = 0.3; clock = 0; tries++; g.sound.low(); tell(['Out. Light it again.', 'Out. Again.', 'Again. Nobody is counting but you.'][Math.min(tries - 1, 2)]); }
     if (fire >= 0.995) { off(); res(); }
   }); });
   g.ui.tray.replaceChildren(); wind.value = 2.6; c.trimLamp();

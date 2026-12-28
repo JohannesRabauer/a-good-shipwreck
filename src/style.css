@@ -68,6 +68,8 @@ textarea { font: 500 1.15rem/1.4 var(--book); color: var(--ink); background: #ff
 
 .title { position: absolute; inset: 0; pointer-events: auto; display: flex; flex-direction: column; justify-content: flex-end; padding: calc(var(--safe-t) + 20px) clamp(20px, 6vw, 84px) calc(var(--safe-b) + 24px); background: linear-gradient(to top, rgb(44 13 39 / .88), rgb(44 13 39 / .35) 45%, transparent 72%); }
 .title h1 { font: 900 clamp(3.4rem, 11.5vw, 8.4rem)/.86 var(--book); letter-spacing: -.025em; max-width: 7.2em; } .title .mast > p { font: 500 clamp(1.15rem, 2.4vw, 1.5rem)/1.4 var(--book); margin: 1.1rem 0 1.4rem; max-width: 32em; }
+/* The g of “guter” would run into the ff below it. */
+:lang(de) .title h1 { line-height: 1; }
 .title .go { display: flex; flex-wrap: wrap; gap: 10px; } .title .primary { min-height: 54px; padding: .6rem 1.8rem; font-size: 1.2rem; } .credit { margin-top: 1.5rem; font-size: .95rem; color: var(--stone-dim); }
 
 @media (max-width: 640px) {

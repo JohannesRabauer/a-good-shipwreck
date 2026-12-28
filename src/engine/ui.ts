@@ -1,9 +1,11 @@
+import { put, text, tr, watch, type Line } from './i18n';
+
 export interface Lesson { id: string; teacher: string; title: string; idea: string; why: string; quote: string; source: string; practice: string; ask: string; not?: string }
-type Child = Node | string;
+type Child = Node | Line;
 export function h<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', ...kids: Child[]) {
-  const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e;
+  const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.map((k) => (k instanceof Node ? k : text(k)))); return e;
 }
-const button = (cls: string, label: string, fn: () => void) => { const b = h('button', cls, label); b.type = 'button'; b.onclick = (e) => { e.stopPropagation(); fn(); }; return b; };
+const button = (cls: string, label: Line, fn: () => void) => { const b = h('button', cls, label); b.type = 'button'; b.onclick = (e) => { e.stopPropagation(); fn(); }; return b; };
 export const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** What the interface is waiting for. The automated playtest reads this. */
@@ -16,20 +18,23 @@ export class UI {
   private goal = h('p', 'goal'); private lamps = h('div', 'lamps'); hud = h('header', 'hud');
   marker = h('div', 'marker'); act = h('button', 'act'); stick = h('div', 'stick', h('i'));
   veil = h('div', 'veil'); tray = h('div', 'tray');
-  private advance: (() => void) | null = null;
+  private advance: (() => void) | null = null; private line: Line | null = null; private finish = () => {}; private lit: [number, number] = [0, 0];
   overlay: HTMLElement | null = null;
-  onLogbook = () => {}; onSound = () => false;
+  onLogbook = () => {}; onSound = () => false; onLanguage = () => {};
 
   constructor() {
     this.talk.setAttribute('aria-live', 'polite'); this.goal.setAttribute('aria-live', 'polite');
     this.talk.append(this.who, this.words, this.opts, this.more); this.talk.hidden = true;
     this.talk.onclick = () => this.advance?.();
     const book = button('tool', 'Logbook', () => { book.blur(); this.onLogbook(); });
-    const snd = button('tool', 'Sound on', () => { snd.blur(); snd.textContent = this.onSound() ? 'Sound off' : 'Sound on'; });
+    const snd = button('tool', 'Sound on', () => { snd.blur(); put(snd, this.onSound() ? 'Sound off' : 'Sound on'); });
+    const lang = this.languageButton();
     snd.id = 'sound';
-    this.hud.append(h('div', 'where', this.lamps, this.goal), h('nav', '', book, snd));
+    this.hud.append(h('div', 'where', this.lamps, this.goal), h('nav', '', book, snd, lang));
     this.act.type = 'button'; this.act.hidden = true; this.marker.hidden = true; this.stick.hidden = true; this.hud.hidden = true;
     this.root.append(this.marker, this.tray, this.stick, this.act, this.hud, this.talk, this.veil);
+    // While a line is still being typed, a language change simply shows all of it.
+    watch(() => { if (this.line !== null && !this.talk.hidden) { this.finish(); this.words.textContent = tr(this.line); } this.setLamps(...this.lit); });
     addEventListener('keydown', (e) => {
       if ((e.target as HTMLElement).tagName === 'TEXTAREA') return;
       if (e.repeat && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); return; } // a held key must not pick an answer
@@ -42,31 +47,36 @@ export class UI {
     });
   }
   get busy() { return !this.talk.hidden || !!this.overlay; }
-  setGoal(t: string) { this.goal.textContent = t; this.goal.hidden = !t; }
+  /** Named in the other language, so whoever needs it can read it. */
+  languageButton() { const b = button('tool', 'Auf Deutsch', () => { b.blur(); this.onLanguage(); }); watch(() => { b.lang = tr('Auf Deutsch') === 'In English' ? 'en' : 'de'; }); return b; }
+  setGoal(t: Line) { put(this.goal, t); this.goal.hidden = !t; }
   setLamps(done: number, total: number) {
+    this.lit = [done, total];
     this.lamps.replaceChildren(...Array.from({ length: total }, (_, i) => h('i', i < done ? 'lit' : '')));
-    this.lamps.setAttribute('role', 'img'); this.lamps.setAttribute('aria-label', `${done} of ${total} lessons learned`);
+    this.lamps.setAttribute('role', 'img'); this.lamps.setAttribute('aria-label', tr(['{0} of {1} lessons learned', done, total]));
   }
 
-  private type(text: string, done: () => void) {
-    let i = 0; const full = () => { clearInterval(timer); this.words.textContent = text; done(); };
-    if (reduced) { this.words.textContent = text; done(); return () => {}; }
+  private type(line: Line, done: () => void) {
+    this.line = line; const text = tr(line); let i = 0, over = false;
+    const full = () => { if (over) return; over = true; clearInterval(timer); this.words.textContent = tr(line); done(); };
+    this.finish = full;
+    if (reduced) { over = true; this.words.textContent = text; done(); return () => {}; }
     // Reserve the final height at once so the panel does not grow while typing.
     const shown = h('span'), rest = h('span', 'unread'); this.words.replaceChildren(shown, rest); rest.textContent = text;
     const timer = window.setInterval(() => { i += 3; if (i >= text.length) return full(); shown.textContent = text.slice(0, i); rest.textContent = text.slice(i); }, 24);
     return full;
   }
-  say(name: string, text: string) {
+  say(name: string, text: Line) {
     return new Promise<void>((res) => {
-      this.talk.hidden = false; this.who.textContent = name; this.who.hidden = !name; this.talk.classList.toggle('narrator', !name);
+      this.talk.hidden = false; put(this.who, name); this.who.hidden = !name; this.talk.classList.toggle('narrator', !name);
       this.opts.replaceChildren(); this.more.hidden = true; this.pending = { kind: 'say' };
       let ready = false; const finish = this.type(text, () => { ready = true; this.more.hidden = false; });
       this.advance = () => { if (!ready) { finish(); return; } this.advance = null; this.pending = null; res(); };
     });
   }
-  choose(name: string, text: string, options: string[], spoiled?: { index: number; instead: string }) {
+  choose(name: string, text: Line, options: string[], spoiled?: { index: number; instead: string }) {
     return new Promise<number>((res) => {
-      this.talk.hidden = false; this.who.textContent = name; this.who.hidden = !name; this.talk.classList.toggle('narrator', !name);
+      this.talk.hidden = false; put(this.who, name); this.who.hidden = !name; this.talk.classList.toggle('narrator', !name);
       this.more.hidden = true; this.opts.replaceChildren(); this.pending = null;
       const show = () => {
         this.advance = null;
@@ -93,9 +103,9 @@ export class UI {
   private close() { this.overlay?.remove(); this.overlay = null; this.pending = null; }
 
   private page(l: Lesson, note: string, save: (t: string) => void) {
-    const ta = h('textarea'); ta.value = note; ta.rows = 3; ta.maxLength = 1200; ta.placeholder = 'Write a line or two'; ta.oninput = () => save(ta.value);
+    const ta = h('textarea'); ta.value = note; ta.rows = 3; ta.maxLength = 1200; ta.placeholder = tr('Write a line or two'); ta.oninput = () => save(ta.value);
     const label = h('label', 'note', h('span', '', l.ask), ta, h('small', '', 'Only you see this. It stays in this browser.'));
-    return h('article', 'page', h('h2', '', l.title), h('p', 'by', `Learned from ${l.teacher}`), h('p', 'idea', l.idea),
+    return h('article', 'page', h('h2', '', l.title), h('p', 'by', ['Learned from {0}', l.teacher]), h('p', 'idea', l.idea),
       h('blockquote', '', h('p', '', l.quote), h('cite', '', l.source)),
       h('h3', '', 'Why bother'), h('p', '', l.why), ...(l.not ? [h('h3', '', 'What it does not mean'), h('p', '', l.not)] : []),
       h('h3', '', 'Try it today'), h('p', '', l.practice), label);
@@ -112,7 +122,7 @@ export class UI {
     this.open(h('div', 'sheet', h('div', 'inner',
       h('div', 'top', h('h1', '', 'Logbook'), (() => { const b = button('tool', 'Close', () => this.close()); b.dataset.close = ''; return b; })()),
       ...(lessons.length ? lessons.map((l) => this.page(l, notes[l.id] ?? '', (t) => save(l.id, t))) : [h('p', 'empty', 'Your logbook is empty. Each teacher on the island adds a page.')]),
-      ...(lessons.length && lessons.length < total ? [h('p', 'empty', `${total - lessons.length} more to find.`)] : []),
+      ...(lessons.length && lessons.length < total ? [h('p', 'empty', ['{0} more to find.', total - lessons.length])] : []),
       h('div', 'foot', ...extra.map((x) => button('tool', x.label, () => { this.close(); x.fn(); }))))));
   }
   confirm(text: string, yes: string, no: string) {
@@ -122,7 +132,7 @@ export class UI {
     });
   }
   title(name: string, sub: string, actions: { label: string; fn: () => void }[], foot: string) {
-    this.open(h('div', 'title', h('div', 'mast', h('h1', '', name), h('p', '', sub), h('div', 'go', ...actions.map((a, i) => button(i ? 'tool' : 'primary', a.label, () => { this.close(); a.fn(); })))), h('p', 'credit', foot)));
+    this.open(h('div', 'title', h('div', 'mast', h('h1', '', name), h('p', '', sub), h('div', 'go', ...actions.map((a, i) => button(i ? 'tool' : 'primary', a.label, () => { this.close(); a.fn(); })), this.languageButton())), h('p', 'credit', foot)));
     this.pending = { kind: 'title' };
   }
   show(el: HTMLElement) { this.open(el); return () => this.close(); }

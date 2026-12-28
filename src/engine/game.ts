@@ -4,6 +4,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { Sound } from './audio';
+import { put, type Line } from './i18n';
 import { Actor, Models, type Look } from './character';
 import { clamp, damp, ease, lerp } from './math';
 import { Sky } from './sky';
@@ -116,7 +117,7 @@ export class Game {
       const off = this.spot(target instanceof Actor ? () => target.pos : target, label, () => { off(); res(); }, opt);
     });
   }
-  goal(t: string) { this.ui.setGoal(t); }
+  goal(t: Line) { this.ui.setGoal(t); }
 
   /** Cinematic camera. Call `release` to hand it back to the player. */
   shot(pos: THREE.Vector3, look: THREE.Vector3, rate = 2.2) { this.shotT = { pos, look, rate: reduced ? 40 : rate }; }
@@ -145,11 +146,11 @@ export class Game {
   }
   /** Shift the picture up by a share of the screen height, to leave room for text below. */
   raise(k: number) { this.liftTo = k; }
-  async say(a: Actor | null, ...lines: string[]) {
+  async say(a: Actor | null, ...lines: Line[]) {
     this.free = false;
     for (const t of lines) { if (a) { a.speaking = Math.min(4, t.length * 0.05); if (Math.random() < 0.4 && a.idle === 'Idle') a.gesture('Interact'); } await this.ui.say(a?.name ?? '', t); }
   }
-  async ask(a: Actor | null, text: string, options: string[], spoiled?: { index: number; instead: string }) {
+  async ask(a: Actor | null, text: Line, options: string[], spoiled?: { index: number; instead: string }) {
     this.free = false; if (a) a.speaking = 2; const i = await this.ui.choose(a?.name ?? '', text, options, spoiled); this.sound.soft(); return i;
   }
   done(yaw?: number) { this.ui.hush(); for (const a of this.actors) a.lookAt = null; this.release(yaw); }
@@ -192,7 +193,7 @@ export class Game {
     if (this.free && !ui.busy) for (const s of this.spots) {
       const q = s.pos(), d = Math.hypot(q.x - p.x, q.z - p.z); if (d < s.radius && d < nd) { near = s; nd = d; } if (s.mark && d < gd) { goal = s; gd = d; }
     }
-    if (near !== this.near) { this.near = near; ui.act.hidden = !near; if (near) ui.act.textContent = near.label; }
+    if (near !== this.near) { this.near = near; ui.act.hidden = !near; if (near) put(ui.act, near.label); }
     if (!near) ui.act.hidden = true; else ui.act.hidden = false;
     const show = goal && goal !== near; ui.marker.hidden = !show; if (!show) return;
     const v = goal!.pos().clone(); v.y += goal!.lift; v.project(this.camera);

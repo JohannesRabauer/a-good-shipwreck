@@ -1,4 +1,5 @@
 import { V } from '../../engine/game';
+import { put, tr } from '../../engine/i18n';
 import { h } from '../../engine/ui';
 import type { Ctx } from './context';
 import { LESSONS } from './lessons';
@@ -29,11 +30,11 @@ const DAY: [string, string][] = [
 ];
 /** The take-home page: a plan for one day, and every note the player wrote. */
 export function finish(c: Ctx) {
-  const { g } = c, text = () => ['A Good Shipwreck: my logbook', '', ...DAY.flatMap(([a, b]) => [a, b, '']), ...LESSONS.flatMap((l) => [l.title, l.idea, `Try it: ${l.practice}`, ...(c.save.notes[l.id] ? [`My note: ${c.save.notes[l.id]}`] : []), ''])].join('\n');
+  const { g } = c, text = () => [tr('A Good Shipwreck: my logbook'), '', ...DAY.flatMap(([a, b]) => [tr(a), tr(b), '']), ...LESSONS.flatMap((l) => [tr(l.title), tr(l.idea), `${tr('Try it today')}: ${tr(l.practice)}`, ...(c.save.notes[l.id] ? [`${tr('My note')}: ${c.save.notes[l.id]}`] : []), ''])].join('\n');
   return new Promise<void>(() => {
-    let close = () => {}; const copy = g.ui.button('primary', 'Copy my logbook', () => { void navigator.clipboard.writeText(text()).then(() => { copy.textContent = 'Copied'; }, () => { copy.textContent = 'Copying is blocked here. Use Print instead'; }); });
+    let close = () => {}; const copy = g.ui.button('primary', 'Copy my logbook', () => { void navigator.clipboard.writeText(text()).then(() => { put(copy, 'Copied'); }, () => { put(copy, 'Copying is blocked here. Use Print instead'); }); });
     close = g.ui.show(h('div', 'sheet', h('div', 'inner', h('h1', '', 'You made a good voyage'), h('p', 'idea', 'Nobody becomes a Stoic in an afternoon. They called it training, and trained every day. Here is one day of it.'), ...DAY.flatMap(([a, b]) => [h('h3', '', a), h('p', '', b)]),
-      ...LESSONS.filter((l) => c.save.notes[l.id]?.trim()).map((l) => h('div', '', h('h3', '', `Your note on “${l.title}”`), h('p', '', c.save.notes[l.id]))),
+      ...LESSONS.filter((l) => c.save.notes[l.id]?.trim()).map((l) => h('div', '', h('h3', '', ['Your note on “{0}”', l.title]), h('p', '', document.createTextNode(c.save.notes[l.id])))),
       h('h3', '', 'If you want to read the originals'), h('p', '', 'Start with the Enchiridion of Epictetus. It is about twenty pages long. Then the Meditations of Marcus Aurelius, a few lines at a time, and Seneca’s Letters when you want company. All three are free online in older translations.'),
       h('h3', '', 'What is real here'), h('p', '', 'The teachers, their ideas and the quotations in your logbook are real. Zeno’s shipwreck is an old story that ancient writers already argued about. The island, the conversations and the goat are invented.'),
       h('div', 'foot', copy, g.ui.button('tool', 'Print', () => print()), g.ui.button('tool', 'Walk the island freely', () => { close(); g.player.halt(); g.player.rest('Idle'); g.goal('The whole island is open. Your logbook is in the corner'); g.done(Math.PI); }), g.ui.button('tool', 'Start again', () => { c.wipe(); location.reload(); }))))); g.ui.pending = { kind: 'title', n: 1 };

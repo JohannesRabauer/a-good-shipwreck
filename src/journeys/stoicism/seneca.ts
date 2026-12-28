@@ -53,12 +53,12 @@ export async function seneca(c: Ctx) {
   g.done();
 
   let taint: Taint = null; const met = new Set<Who>(), seated = new Set<Who>(), offs: (() => void)[] = [];
-  const label = () => { g.goal(met.size < 6 ? `Guests met: ${met.size} of 6. Seats filled: ${seated.size} of 3` : `Seats filled: ${seated.size} of 3`); };
+  const label = () => { g.goal(met.size < 6 ? ['Guests met: {0} of 6. Seats filled: {1} of 3', met.size, seated.size] : ['Seats filled: {0} of 3', seated.size]); };
   const smoke = () => { if (taint) { light.tint('#ffd9c0', '#b8405a'); light.power = 1.25; } else { light.tint('#fff0b8', '#ff7a1c'); c.trimLamp(); } };
   const invite = async (q: Guest, a: Actor) => {
-    if (seated.has(q.who)) { if (await g.ask(null, `${a.name} has a place at your table.`, ['Leave it that way.', 'Give the place to someone else.'])) seated.delete(q.who); return; }
+    if (seated.has(q.who)) { if (await g.ask(null, ['{0} has a place at your table.', a.name], ['Leave it that way.', 'Give the place to someone else.'])) seated.delete(q.who); return; }
     if (seated.size >= 3) { await g.say(null, 'Your table is full. Free a place first if you want this one.'); return; }
-    if ((await g.ask(null, `Ask ${a.name} to sit at your table tonight?`, ['Yes, offer a place.', 'Not now.'])) === 0) { seated.add(q.who); g.sound.good(); a.gesture('Cheer'); }
+    if ((await g.ask(null, ['Ask {0} to sit at your table tonight?', a.name], ['Yes, offer a place.', 'Not now.'])) === 0) { seated.add(q.who); g.sound.good(); a.gesture('Cheer'); }
   };
   label();
   for (const q of GUESTS) {

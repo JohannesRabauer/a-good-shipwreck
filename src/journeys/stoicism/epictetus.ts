@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { clamp, damp } from '../../engine/math';
 import { V } from '../../engine/game';
+import { put } from '../../engine/i18n';
 import { h } from '../../engine/ui';
 import type { Ctx } from './context';
 import { AT } from './world';
@@ -31,7 +32,7 @@ export async function epictetus(c: Ctx) {
     if (fine && !hit && !asked) {
       asked = true;
       const i = await g.ask(ep, 'The bench is laughing. Was that a good shot?', ['No. It missed.', 'Yes. I aimed well, and then the wind came.']);
-      await g.say(ep, i === 1 ? 'Exactly. The gold ring shows where you aimed. The arrow shows what the world did with it. Only one of those two is you.' : 'Look at the gold ring. That is where you aimed: dead centre. Everything after your fingers opened belonged to the wind.', 'I count that as a good shot. One.'.replace('One', ['One', 'Two', 'Three'][good - 1]));
+      await g.say(ep, i === 1 ? 'Exactly. The gold ring shows where you aimed. The arrow shows what the world did with it. Only one of those two is you.' : 'Look at the gold ring. That is where you aimed: dead centre. Everything after your fingers opened belonged to the wind.', ['I count that as a good shot. That makes {0}.', good]);
     } else if (fine) await g.say(ep, hit ? ['A good shot. It also hit, which is pleasant, but I would have counted it anyway.', 'Steady hand, clear eye. That is all I am counting.', 'And that is three.'][good - 1] : ['A good shot. Let the bench laugh.', 'They saw a miss. I saw you do your part.', 'And that is three. The wind took it, and you did not even swear.'][good - 1]);
     else if (hit) await g.say(ep, 'It hit, and they are cheering. But look at the ring: you let go while your arm was still swinging. The wind did your work for you.', 'I cannot count luck. Neither should you.');
     else { await g.say(ep, blamed ? 'Off centre when you let go. That part is yours. Again.' : 'That one was not the wind. You let go while your arm was still moving. Good news: that is the part you can fix.'); blamed = true; }
@@ -59,8 +60,8 @@ async function shoot(c: Ctx, gust: number, n: number, good: number) {
   const portrait = innerHeight > innerWidth, fov = portrait ? 34 : 24; void g.tween(0.7, (t) => { g.camera.fov += (fov - g.camera.fov) * t; g.camera.updateProjectionMatrix(); });
   const ringMat = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffc24a').multiplyScalar(1.6), side: THREE.DoubleSide, transparent: true, depthTest: false });
   const sway = new THREE.Mesh(new THREE.RingGeometry(0.93, 1, 40), ringMat), dot = new THREE.Mesh(new THREE.CircleGeometry(0.1, 16), ringMat.clone()); for (const m of [sway, dot]) { m.rotation.y = Math.PI / 2; m.renderOrder = 9; g.scene.add(m); }
-  const bar = h('i'), note = h('p'); g.ui.tray.replaceChildren(note, h('div', 'bar', bar)); g.goal(`Good shots: ${good} of 3`);
-  note.textContent = n === 0 ? (g.touch ? 'Drag to aim. Keep your finger down until the ring is small, then let go.' : 'Drag to aim, or use the arrow keys and hold Space. Wait until the ring is small, then let go.') : 'Hold, steady, release.';
+  const bar = h('i'), note = h('p'); g.ui.tray.replaceChildren(note, h('div', 'bar', bar)); g.goal(['Good shots: {0} of 3', good]);
+  put(note, n === 0 ? (g.touch ? 'Drag to aim. Keep your finger down until the ring is small, then let go.' : 'Drag to aim, or use the arrow keys and hold Space. Wait until the ring is small, then let go.') : 'Hold, steady, release.');
   let ax = (n % 2 ? 1 : -1) * 2.6, ay = 1.5 - (n % 3) * 0.9, held = 0, was = false, size = 1.3, px = 0, py = 0, robot = false; const wind = g.share.uniforms.wind;
   await g.wait(0.4); g.pointer.down = false; g.bot = () => { robot = true; };
   await new Promise<void>((res) => { const off = g.tick((dt) => {
@@ -100,7 +101,7 @@ async function sort(c: Ctx) {
       g.ui.tray.replaceChildren(h('p', 'card', text), h('div', 'two', g.ui.button('', 'Up to me', () => pick(true)), g.ui.button('', 'Not up to me', () => pick(false))));
     });
     const ok = picked === mine; if (ok) g.sound.soft(); else g.sound.low();
-    await new Promise<void>((res) => { g.bot = res; g.ui.tray.replaceChildren(h('p', 'card', `${ok ? '' : mine ? 'This one is up to you. ' : 'Not this one. '}${why}`), g.ui.button('', 'Next', res)); }); g.bot = null;
+    await new Promise<void>((res) => { g.bot = res; g.ui.tray.replaceChildren(h('p', 'card', ...(ok ? [] : [mine ? 'This one is up to you. ' : 'Not this one. ']), why), g.ui.button('', 'Next', res)); }); g.bot = null;
   }
   g.ui.tray.replaceChildren();
 }
