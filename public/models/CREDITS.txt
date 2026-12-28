@@ -1,0 +1,4 @@
+Character and prop models: KayKit Adventurers 1.0 and KayKit Dungeon Remastered 1.0
+by Kay Lousberg (www.kaylousberg.com), licensed CC0 1.0 (public domain dedication).
+https://creativecommons.org/publicdomain/zero/1.0/
+Repacked with tools/pack-assets.mjs: weapons and unused animations removed, files compressed.
