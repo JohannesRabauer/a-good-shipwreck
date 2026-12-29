@@ -1,3 +1,4 @@
+import { open } from '../../chapters';
 import { V } from '../../engine/game';
 import { put, tr } from '../../engine/i18n';
 import { h } from '../../engine/ui';
@@ -37,6 +38,6 @@ export function finish(c: Ctx) {
       ...LESSONS.filter((l) => c.save.notes[l.id]?.trim()).map((l) => h('div', '', h('h3', '', ['Your note on “{0}”', l.title]), h('p', '', document.createTextNode(c.save.notes[l.id])))),
       h('h3', '', 'If you want to read the originals'), h('p', '', 'Start with the Enchiridion of Epictetus. It is about twenty pages long. Then the Meditations of Marcus Aurelius, a few lines at a time, and Seneca’s Letters when you want company. All three are free online in older translations.'),
       h('h3', '', 'What is real here'), h('p', '', 'The teachers, their ideas and the quotations in your logbook are real. They speak here the way they did in the old texts, only in simpler words. Zeno’s shipwreck is an old story that ancient writers already argued about. The island, the conversations and the goat are invented.'),
-      h('div', 'foot', copy, g.ui.button('tool', 'Print', () => print()), g.ui.button('tool', 'Walk the island freely', () => { close(); g.player.halt(); g.player.rest('Idle'); g.goal('The whole island is open. Your logbook is in the corner'); g.done(Math.PI); }), g.ui.button('tool', 'Start again', () => { c.wipe(); location.reload(); }))))); g.ui.pending = { kind: 'title', n: 1 };
+      h('div', 'foot rest', g.ui.button('tool', 'Next chapter: Half a Bridge', () => open('nvc')), g.ui.button('tool', 'Print', () => print()), g.ui.button('tool', 'Walk the island freely', () => { close(); g.player.halt(); g.player.rest('Idle'); g.goal('The whole island is open. Your logbook is in the corner'); g.done(Math.PI); }), g.ui.button('tool', 'Start again', () => { c.wipe(); location.reload(); })), h('div', 'foot', copy)))); g.ui.pending = { kind: 'title', n: 1 };
   });
 }

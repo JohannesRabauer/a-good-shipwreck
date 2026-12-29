@@ -99,7 +99,7 @@ export class UI {
 
   async fade(on: boolean, ms = 900) { this.veil.style.transitionDuration = `${ms}ms`; this.veil.classList.toggle('on', on); await new Promise((r) => setTimeout(r, ms)); }
 
-  private open(el: HTMLElement) { this.overlay?.remove(); this.overlay = el; this.root.append(el); (el.querySelector('textarea,button') as HTMLElement | null)?.focus({ preventScroll: true }); }
+  private open(el: HTMLElement) { this.overlay?.remove(); this.overlay = el; this.root.append(el); (el.querySelector<HTMLElement>(matchMedia('(hover: hover)').matches ? 'textarea' : '.primary') ?? el.querySelector<HTMLElement>('.primary') ?? el.querySelector('button'))?.focus({ preventScroll: true }); }
   private close() { this.overlay?.remove(); this.overlay = null; this.pending = null; }
 
   private page(l: Lesson, note: string, save: (t: string) => void) {
@@ -121,7 +121,7 @@ export class UI {
   logbook(lessons: Lesson[], total: number, notes: Record<string, string>, save: (id: string, t: string) => void, extra: { label: string; fn: () => void }[]) {
     this.open(h('div', 'sheet', h('div', 'inner',
       h('div', 'top', h('h1', '', 'Logbook'), (() => { const b = button('tool', 'Close', () => this.close()); b.dataset.close = ''; return b; })()),
-      ...(lessons.length ? lessons.map((l) => this.page(l, notes[l.id] ?? '', (t) => save(l.id, t))) : [h('p', 'empty', 'Your logbook is empty. Each teacher on the island adds a page.')]),
+      ...(lessons.length ? lessons.map((l) => this.page(l, notes[l.id] ?? '', (t) => save(l.id, t))) : [h('p', 'empty', 'Your logbook is empty. Every lesson adds a page.')]),
       ...(lessons.length && lessons.length < total ? [h('p', 'empty', ['{0} more to find.', total - lessons.length])] : []),
       h('div', 'foot', ...extra.map((x) => button('tool', x.label, () => { this.close(); x.fn(); }))))));
   }
@@ -131,8 +131,8 @@ export class UI {
       this.open(h('div', 'sheet', h('div', 'inner small', h('p', 'idea', text), h('div', 'foot', button('primary', yes, () => { this.close(); res(true); }), n))));
     });
   }
-  title(name: string, sub: string, actions: { label: string; fn: () => void }[], foot: string) {
-    this.open(h('div', 'title', h('div', 'mast', h('h1', '', name), h('p', '', sub), h('div', 'go', ...actions.map((a, i) => button(i ? 'tool' : 'primary', a.label, () => { this.close(); a.fn(); })), this.languageButton())), h('p', 'credit', foot)));
+  title(name: string, sub: string, actions: { label: string; fn: () => void }[], foot: string, top: HTMLElement) {
+    this.open(h('div', 'title', top, h('div', 'mast', h('h1', '', name), h('p', '', sub), h('div', 'go', ...actions.map((a, i) => button(i ? 'tool' : 'primary', a.label, () => { this.close(); a.fn(); })), this.languageButton())), h('p', 'credit', foot)));
     this.pending = { kind: 'title' };
   }
   show(el: HTMLElement) { this.open(el); return () => this.close(); }

@@ -71,6 +71,13 @@ export class Sound {
     const s = c.createBufferSource(); s.buffer = b; const f = c.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.frequency.linearRampToValueAtTime(freq * slide, c.currentTime + dur);
     const g = c.createGain(); g.gain.value = vol; s.connect(f).connect(g); g.connect(this.out); g.connect(this.echo); s.start();
   }
+  /** A struck bell: a few pure tones that fade at different speeds. */
+  bell(freq: number, vol = 0.2) {
+    const c = this.ctx; if (!c) return; const t = c.currentTime;
+    [[0.5, 0.5, 3.6], [1, 1, 2.8], [1.19, 0.55, 2.2], [1.5, 0.35, 1.7], [2, 0.5, 1.3], [2.74, 0.25, 0.8]].forEach(([k, v, len]) => { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = freq * k; g.gain.setValueAtTime(vol * v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len); o.connect(g); g.connect(this.out); g.connect(this.echo); o.start(); o.stop(t + len); });
+  }
+  clonk() { this.burst(260, 0.16, 1.1, 'bandpass', 0.6); this.burst(140, 0.2, 0.9, 'lowpass'); }
+  splash() { this.burst(700, 0.7, 0.4, 'bandpass', 0.4); this.burst(2600, 0.5, 0.12, 'highpass'); }
   step() { this.burst(300 + Math.random() * 200, 0.08, 0.07, 'lowpass'); }
   thud() { this.burst(120, 0.45, 0.8, 'lowpass'); }
   whoosh() { this.burst(500, 0.6, 0.25, 'bandpass', 3); }

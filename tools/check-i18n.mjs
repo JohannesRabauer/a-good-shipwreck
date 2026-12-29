@@ -4,8 +4,10 @@
 import fs from 'node:fs';
 import { parseSync } from 'vite';
 
-const dir = 'src/journeys/stoicism/', table = `${dir}text.de.ts`;
-const files = [...fs.readdirSync(dir).map((f) => dir + f), 'src/engine/ui.ts', 'src/main.ts'].filter((f) => !/world\.ts$|\.de\.ts$/.test(f));
+const root = 'src/journeys/', areas = fs.readdirSync(root).filter((d) => fs.statSync(root + d).isDirectory());
+// Shared texts live in src/text.de.ts and count for every chapter.
+const ts = (dir) => fs.readdirSync(dir).filter((f) => f.endsWith('.ts') && !/world\.ts$|\.de\.ts$/.test(f)).map((f) => dir + f);
+const shared = ['src/engine/ui.ts', 'src/engine/stage.ts', 'src/main.ts', 'src/chapters.ts', root + 'run.ts'];
 const each = (n, fn) => { if (!n || typeof n !== 'object') return; if (Array.isArray(n)) return n.forEach((x) => each(x, fn)); if (n.type && fn(n) === false) return; for (const k in n) if (k !== 'type') each(n[k], fn); };
 const parse = (f) => parseSync(f, fs.readFileSync(f, 'utf8')).program;
 // Single lower-case words are identifiers here (class names, moods, keys); so are selectors, colours and shader code.
@@ -27,14 +29,19 @@ const visit = (f) => function go(n) {
   if (isText(n) && /[A-Za-z]/.test(n.value) && !code.test(n.value)) found.set(n.value, f);
   return true;
 };
-for (const f of files) each(parse(f), visit(f));
-const de = new Map();
-if (fs.existsSync(table)) each(parse(table), (n) => { if (n.type === 'Property') de.set(n.key.value ?? n.key.name, n.value.value); return true; });
-const missing = [...found.keys()].filter((s) => !de.has(s)), unused = [...de.keys()].filter((s) => !found.has(s));
-const holes = (s) => (s.match(/\{\d\}/g) ?? []).sort().join();
-const uneven = [...de].filter(([en, d]) => holes(en) !== holes(d) || !d.trim());
-if (process.argv.includes('--list')) console.log(missing.join('\n'));
-else { missing.forEach((s) => console.log(`no German (${found.get(s)}): ${s}`)); unused.forEach((s) => console.log(`unused German entry: ${s}`)); uneven.forEach(([s]) => console.log(`placeholders differ: ${s}`)); }
+const read = (files) => { found.clear(); for (const f of files) each(parse(f), visit(f)); return new Map(found); };
+const german = (file) => { const de = new Map(); if (fs.existsSync(file)) each(parse(file), (n) => { if (n.type === 'Property') de.set(n.key.value ?? n.key.name, n.value.value); return true; }); return de; };
+const holes = (s) => (s.match(/\{\d\}/g) ?? []).sort().join(), list = process.argv.includes('--list');
+const common = german('src/text.de.ts'), usedAnywhere = new Set(); let bad = 0;
+const report = (name, texts, own) => {
+  const missing = [...texts.keys()].filter((s) => !own.has(s) && !common.has(s)), unused = [...own.keys()].filter((s) => !(own === common ? usedAnywhere : texts).has(s)), uneven = [...own].filter(([en, d]) => holes(en) !== holes(d) || !d.trim()), twice = own === common ? [] : [...own.keys()].filter((s) => common.has(s));
+  if (list) { if (missing.length) console.log(missing.join('\n')); } else {
+    missing.forEach((s) => console.log(`no German (${texts.get(s)}): ${s}`)); unused.forEach((s) => console.log(`unused German entry (${name}): ${s}`)); uneven.forEach(([s]) => console.log(`placeholders differ: ${s}`)); twice.forEach((s) => console.log(`already in src/text.de.ts: ${s}`));
+    console.log(`${name}: ${texts.size} texts, ${missing.length} without German, ${unused.length} unused, ${uneven.length} uneven`);
+  }
+  bad += missing.length + unused.length + uneven.length + twice.length;
+};
+for (const a of areas) { const t = read(ts(`${root}${a}/`)); t.forEach((_, s) => usedAnywhere.add(s)); report(a, t, german(`${root}${a}/text.de.ts`)); }
+const t = read(shared); t.forEach((_, s) => usedAnywhere.add(s)); report('shared', t, common);
 dynamic.forEach((s) => console.log(`built at runtime, cannot be translated: ${s}`));
-if (!process.argv.includes('--list')) console.log(`${found.size} texts, ${missing.length} without German, ${unused.length} unused, ${uneven.length} uneven`);
-process.exit(missing.length + unused.length + uneven.length + dynamic.length ? 1 : 0);
+process.exit(bad + dynamic.length ? 1 : 0);

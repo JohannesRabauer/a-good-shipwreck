@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import { Batch, MAT, rockGeometry } from '../../engine/build';
 import type { Look } from '../../engine/character';
-import { Flame, rain } from '../../engine/effects';
+import { Flame, oilLamp, rain } from '../../engine/effects';
 import { plant } from '../../engine/flora';
 import type { Game } from '../../engine/game';
 import { noise, rng, smooth } from '../../engine/math';
 import type { Mood } from '../../engine/sky';
+import { YOU } from '../you';
 import type { RoutePoint, Site, TerrainSpec } from '../../engine/terrain';
 
 /** Where each scene takes place. */
@@ -45,7 +46,7 @@ export const MOODS: Record<string, Mood> = {
 };
 
 export const LOOKS = {
-  you: { head: 'rogue', skin: '#dfa277', hair: '#3f2a20', tunic: '#e2d8c3', drape: '#6d1f55', trim: '#d9a441', scale: 0.98 },
+  you: YOU,
   zeno: { head: 'barbarian', skin: '#c98d63', hair: '#e8e3da', tunic: '#cfc5b2', drape: '#5d6a74', trim: '#8f9aa0' },
   timon: { head: 'knight', skin: '#d99b70', hair: '#7a4b2a', tunic: '#4d7f8c', trim: '#dfe5e0' },
   epictetus: { head: 'barbarian', skin: '#d8a27a', hair: '#6a5442', tunic: '#a8744a', drape: '#c9b48c', trim: '#7d5434', scale: 0.96, staff: true },
@@ -182,8 +183,6 @@ export function buildWorld(g: Game): World {
   plant(sc, t, g.share, g.lite ? 0.45 : 1, avoid, (x, z) => t.height(x, z) - AT.theatre.h > -1 && Math.hypot(x - C.x, z - C.z) < 13 || Math.hypot(x - G.x, z - G.z) < 7.2 || Math.hypot(x - plinth.x, z - plinth.z) < 5 || Math.hypot(x - tx, z - tz) < 4 || Math.hypot(x - T.x - 3.5, z - T.z + 9.6) < 3.6); rain(g);
   g.tick(() => ribbons.forEach((f, i) => { const wd = g.share.uniforms.wind.value; f.rotation.z = -1.2 * Math.max(0, 1 - Math.abs(wd) * 0.7) + Math.sin(g.time * 6 + i) * 0.08 * wd; }));
 
-  // The player's oil lamp.
-  const lampB = new Batch(); lampB.cyl(0.16, 0.1, 0.12, '#b5673f', {}, 10).box(0.16, 0.08, 0.14, '#b5673f', { p: [0, 0, 0.18] }); const lampG = new THREE.Group(); lampG.add(lampB.mesh()); const lamp = new Flame(g, 0.45); lamp.position.set(0, 0.04, 0.2); lampG.add(lamp); lamp.power = 0; lampG.visible = false; lampG.name = 'lamp';
-  lampG.userData.attach = true; sc.add(lampG); g.tick(() => { if (!g.player) return; const v = new THREE.Vector3(); g.player.bones.get('handslot.l')!.getWorldPosition(v); lampG.position.copy(v); lampG.rotation.y = g.player.root.rotation.y; const f = lampG.rotation.y; g.lampLight.position.set(v.x + Math.sin(f) * 0.9, v.y + 0.75, v.z + Math.cos(f) * 0.9); g.lampLight.intensity = lampG.visible ? lamp.power * 20 * Math.max(0.06, Math.min(1, 1.2 - g.sky.n.sunPower / 2.6)) * (0.94 + 0.06 * Math.sin(g.time * 13)) : 0; });
+  const lamp = oilLamp(g);
   return { gates, ship, boulders, beacon, campfire, target, rings, mast, cargo: { chest, jar, letters }, plinth, lamp, ribbons, setStorm: (k) => { g.water.storm.value = k; }, setDye: (k) => { g.water.dye.value = k; } };
 }

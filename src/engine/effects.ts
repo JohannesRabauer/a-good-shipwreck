@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { Batch } from './build';
 import type { Game } from './game';
 
 const FLAME_VERT = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`;
@@ -56,4 +57,11 @@ export function pulse(game: Game, at: THREE.Vector3, color = '#ffc46b', size = 9
   const m = new THREE.Mesh(new THREE.RingGeometry(0.93, 1, 64), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(2), transparent: true, depthWrite: false, side: THREE.DoubleSide }));
   m.rotation.x = -Math.PI / 2; m.position.copy(at).y += 0.15; game.scene.add(m);
   void game.tween(sec, (t) => { m.scale.setScalar(0.3 + t * size); m.material.opacity = 1 - t; }).then(() => { game.scene.remove(m); m.geometry.dispose(); m.material.dispose(); });
+}
+
+/** The oil lamp in the player's hand. Its group is hidden until a story turns it on. */
+export function oilLamp(g: Game) {
+  const lampB = new Batch(); lampB.cyl(0.16, 0.1, 0.12, '#b5673f', {}, 10).box(0.16, 0.08, 0.14, '#b5673f', { p: [0, 0, 0.18] }); const lampG = new THREE.Group(); lampG.add(lampB.mesh()); const lamp = new Flame(g, 0.45); lamp.position.set(0, 0.04, 0.2); lampG.add(lamp); lamp.power = 0; lampG.visible = false; lampG.name = 'lamp';
+  lampG.userData.attach = true; g.scene.add(lampG); g.tick(() => { if (!g.player) return; const v = new THREE.Vector3(); g.player.bones.get('handslot.l')!.getWorldPosition(v); lampG.position.copy(v); lampG.rotation.y = g.player.root.rotation.y; const f = lampG.rotation.y; g.lampLight.position.set(v.x + Math.sin(f) * 0.9, v.y + 0.75, v.z + Math.cos(f) * 0.9); g.lampLight.intensity = lampG.visible ? lamp.power * 20 * Math.max(0.06, Math.min(1, 1.2 - g.sky.n.sunPower / 2.6)) * (0.94 + 0.06 * Math.sin(g.time * 13)) : 0; });
+  return lamp;
 }

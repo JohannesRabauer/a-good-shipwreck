@@ -24,11 +24,22 @@ The story is one day, from dawn to dawn. Each scene has its own hour and light, 
 | Summit | Storm | Nobody | Push the rockfall into the gap, relight a beacon that failed, then wait | Everything at once |
 | Beach | Next dawn | You | Comfort the next castaway | Teaching as the test |
 
-## Adding another journey, such as nonviolent communication
+## The two chapters
 
-`src/engine` knows nothing about Stoicism. A new journey needs its own folder in `src/journeys` with a route and sites (`TerrainSpec`), moods, looks, lessons, and one async function per scene. Scenes read like a script:
+| | A Good Shipwreck | Half a Bridge |
+| --- | --- | --- |
+| Teaches | Stoicism | Nonviolent communication |
+| Place | An island you climb once, dawn to night | A valley with two banks you cross back and forth |
+| Running image | Lamps being lit | Words as stones: harsh ones sink, honest ones hold |
+| Mystery | What could the sea not take? | What really happened on the night of the flood? |
+| Final exam | The storm: use all five lessons | The bridge: ten people, two half-truths, one last stone |
+| At the end | Three questions for tonight | One sentence for somebody in your own life |
+
+In Half a Bridge every lesson is a thing you do before it is named: look at the garden beds before you repeat "all", ring a bell with a word, draw up a bucket, give Rik an order he takes literally, say nothing at Edda's door. Wrong answers are not punished; they show what such a sentence does to people. The player's own hurt comes first in the finale, because the method starts with yourself. The four steps are never used as a formula people must recite.
+
+## Adding another chapter
+
+`src/engine` knows nothing about any chapter. A new one needs an entry in `src/chapters.ts` and its own folder in `src/journeys` with a place (`TerrainSpec` and what stands on it), moods, looks, lessons, a German table, one async function per scene, and an `index.ts` that hands all of it to `run()`. `Stage` in `src/engine/stage.ts` looks after the cast, saving, lessons and questions with wrong turns. Scenes read like a script:
 
     await g.visit(teacher, 'Talk'); g.frame(teacher);
-    const i = await g.ask(teacher, 'Was that a good shot?', ['No.', 'Yes.']);
-
-`main.ts` picks the journey to start. A chooser is only needed once there are two.
+    await c.pick(teacher, 'Was that a good shot?', ['No.', 'Yes.'], 1, ['Look at the archer, not at the target.', '']);

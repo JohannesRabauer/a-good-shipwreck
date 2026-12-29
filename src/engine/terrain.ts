@@ -9,6 +9,8 @@ export interface TerrainSpec {
   beach: { x: number; z: number; r: number; waterline: number };
   /** Last word on the ground height, for trenches and the like. */
   carve?: (x: number, z: number, h: number) => number;
+  /** Colours of the ground, where they differ from the dry island. */
+  ground?: Partial<Record<'sand' | 'wet' | 'grass' | 'dry' | 'rock' | 'rockDark' | 'dust', string>>;
   tint?: (x: number, z: number, c: THREE.Color) => void;
 }
 
@@ -114,9 +116,9 @@ export class Terrain {
     geo.rotateX(-Math.PI / 2);
     const pos = geo.attributes.position, col = new Float32Array(pos.count * 3);
     for (let i = 0; i < pos.count; i++) pos.setY(i, this.grid[i]);
-    const c = new THREE.Color(), t = new THREE.Color();
-    const sand = new THREE.Color('#d9c49a'), wet = new THREE.Color('#9b8566'), grass = new THREE.Color('#7f8a45'),
-      dry = new THREE.Color('#b3a35c'), rock = new THREE.Color('#b9ae9c'), rockDark = new THREE.Color('#857a70'), dust = new THREE.Color('#cdb58a');
+    const c = new THREE.Color(), t = new THREE.Color(), G = this.spec.ground ?? {};
+    const sand = new THREE.Color(G.sand ?? '#d9c49a'), wet = new THREE.Color(G.wet ?? '#9b8566'), grass = new THREE.Color(G.grass ?? '#7f8a45'),
+      dry = new THREE.Color(G.dry ?? '#b3a35c'), rock = new THREE.Color(G.rock ?? '#b9ae9c'), rockDark = new THREE.Color(G.rockDark ?? '#857a70'), dust = new THREE.Color(G.dust ?? '#cdb58a');
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
       const off = this.offRoute(x, z), n = fbm(x * 0.12, z * 0.12, 3);
